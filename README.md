@@ -1,0 +1,67 @@
+# Collection Engine
+
+A small, working demonstration of a retrieval-augmented pipeline for
+generating themed collections of items from a catalog: retrieve relevant
+candidates, generate a multilingual title and grouping for them with an LLM,
+score/rank the result, and evaluate output quality with an LLM-as-judge —
+the kind of pipeline needed when labeled training data for "is this a good
+collection?" is sparse or doesn't exist.
+
+## Why this shape
+
+Building a system like this end-to-end surfaces a common set of hard
+problems:
+
+- **Retrieval** over a catalog where relevance is fuzzy and multi-attribute
+  (title, description, category), not a single keyword match.
+- **Generation** conditioned on retrieved evidence rather than the whole
+  catalog (retrieval-augmented generation), including multilingual output
+  since catalogs span locales.
+- **Evaluation without ground truth** — using an LLM as a judge against a
+  rubric, since human-labeled "good collection" examples are expensive and
+  rare.
+- **Ranking / personalization** — scoring candidate collections against a
+  context (query, user, locale) rather than treating generation output as
+  final.
+
+Each concern is implemented as a swappable component behind an interface
+(embedding provider, vector store, generator, judge) so the underlying
+implementation — a local model today, a hosted API tomorrow — can change
+without touching the pipeline that composes them.
+
+## Status
+
+This project is built incrementally. Implemented so far:
+
+- [x] **Retrieval** — catalog indexing and top-k similarity search
+      (`collection_engine/services/retrieval_service.py`), backed by a
+      swappable embedding provider (`services/embedding_service.py`, TF-IDF
+      today) and vector store (`repositories/vector_repository.py`,
+      in-memory today).
+- [ ] Generation (LLM-based collection titling, multilingual)
+- [ ] LLM-as-judge quality evaluation
+- [ ] Ranking / personalization scoring
+- [ ] API layer (FastAPI) tying the pipeline together end-to-end
+
+## Project layout
+
+```
+src/collection_engine/
+  config/        # runtime configuration
+  enums/         # fixed value sets (e.g. Locale)
+  models/        # data structures (Product, RetrievedProduct, ...)
+  repositories/  # persistence abstractions (vector store, ...)
+  services/      # business logic (embedding, retrieval, ...)
+  prompts/       # LLM prompt templates, kept separate from application logic
+  utils/         # small stateless helpers
+tests/
+```
+
+## Running it
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
