@@ -77,6 +77,19 @@ This project is built incrementally. Implemented so far:
       from a swappable `CatalogRepository`
       (`repositories/catalog_repository.py`, a small static multi-locale
       catalog today, a product database in production).
+- [x] **Causal quality scoring** — a category-level average treatment
+      effect estimate (`collection_engine/services/causal_quality_service.py`)
+      of showing a collection, computed via inverse propensity weighting
+      over logged (treatment, propensity, outcome) exposure records
+      (`services/causal_effect_estimator.py`,
+      `InversePropensityWeightingEstimator`) rather than raw engagement
+      rates, which conflate causal lift with the fact that shoppers
+      already inclined toward a category tend to get shown more of it.
+      Built and tested as a standalone leg behind a swappable
+      `CausalEffectEstimator` interface, the same pattern as the other
+      legs; wiring it into `RankingService`/the API as a third blended
+      signal alongside LLM-as-judge quality and personalization is a
+      planned next step.
 
 ## Project layout
 
