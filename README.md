@@ -38,7 +38,13 @@ This project is built incrementally. Implemented so far:
       swappable embedding provider (`services/embedding_service.py`, TF-IDF
       today) and vector store (`repositories/vector_repository.py`,
       in-memory today).
-- [ ] Generation (LLM-based collection titling, multilingual)
+- [x] **Generation** — retrieval-grounded collection titling
+      (`collection_engine/services/generation_service.py`), backed by a
+      swappable LLM completion provider
+      (`services/collection_generator.py`, a deterministic offline
+      stand-in today) and a prompt template
+      (`prompts/collection_prompt.py`) that requests locale-specific,
+      multilingual JSON output grounded only in retrieved evidence.
 - [ ] LLM-as-judge quality evaluation
 - [ ] Ranking / personalization scoring
 - [ ] API layer (FastAPI) tying the pipeline together end-to-end
