@@ -61,17 +61,34 @@ This project is built incrementally. Implemented so far:
       today, a learned ranking model tomorrow), so the highest-quality
       candidate does not automatically win if it doesn't match the
       shopper.
-- [ ] API layer (FastAPI) tying the pipeline together end-to-end
+- [x] **API layer** — a FastAPI app (`collection_engine/api/app.py`) exposing
+      `POST /collections/generate`, which ties all four legs together for a
+      shopper query: retrieve, generate, and judge one candidate collection
+      per requested retrieval breadth (`candidate_top_ks`), then rank the
+      candidates against the requesting shopper's `user_context` and return
+      them best-first. Route handling
+      (`collection_engine/controllers/collection_controller.py`) stays a
+      thin orchestration layer; the actual composition logic lives in
+      `collection_engine/services/collection_pipeline_service.py`, and
+      service wiring is centralized in
+      `collection_engine/api/dependencies.py` so swapping any leg's
+      concrete implementation (e.g. a hosted LLM instead of the offline
+      stand-ins) only touches that one module. The catalog itself is served
+      from a swappable `CatalogRepository`
+      (`repositories/catalog_repository.py`, a small static multi-locale
+      catalog today, a product database in production).
 
 ## Project layout
 
 ```
 src/collection_engine/
+  api/           # FastAPI app + dependency wiring (composition root)
+  controllers/   # HTTP route handlers (thin, orchestration only)
   config/        # runtime configuration
   enums/         # fixed value sets (e.g. Locale)
   models/        # data structures (Product, RetrievedProduct, ...)
-  repositories/  # persistence abstractions (vector store, ...)
-  services/      # business logic (embedding, retrieval, ...)
+  repositories/  # persistence abstractions (vector store, catalog, ...)
+  services/      # business logic (embedding, retrieval, pipeline, ...)
   prompts/       # LLM prompt templates, kept separate from application logic
   utils/         # small stateless helpers
 tests/
@@ -85,3 +102,25 @@ source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 ```
+
+## Trying the API
+
+```bash
+uvicorn collection_engine.api.app:app --reload
+```
+
+Then, with the server running:
+
+```bash
+curl -X POST http://127.0.0.1:8000/collections/generate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "hiking gear for cold mountain trails",
+    "locale": "en-US",
+    "user_context": {"user_id": "shopper-1", "category_affinities": {"footwear": 0.9, "outerwear": 0.9}},
+    "candidate_top_ks": [2, 5]
+  }'
+```
+
+This returns candidate collections (one per `candidate_top_ks` value) best-first,
+each with its LLM-as-judge evaluation and personalization score.
