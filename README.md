@@ -45,7 +45,14 @@ This project is built incrementally. Implemented so far:
       stand-in today) and a prompt template
       (`prompts/collection_prompt.py`) that requests locale-specific,
       multilingual JSON output grounded only in retrieved evidence.
-- [ ] LLM-as-judge quality evaluation
+- [x] **LLM-as-judge quality evaluation** — rubric-based scoring of a
+      generated collection's grounding (does it reference the retrieved
+      evidence and nothing else?) and query relevance
+      (`collection_engine/services/evaluation_service.py`), backed by a
+      swappable judge provider (`services/collection_judge.py`, a
+      deterministic offline stand-in today) and a prompt template
+      (`prompts/judge_prompt.py`), so output quality is graded without
+      needing human-labeled "good collection" examples.
 - [ ] Ranking / personalization scoring
 - [ ] API layer (FastAPI) tying the pipeline together end-to-end
 
