@@ -53,7 +53,14 @@ This project is built incrementally. Implemented so far:
       deterministic offline stand-in today) and a prompt template
       (`prompts/judge_prompt.py`), so output quality is graded without
       needing human-labeled "good collection" examples.
-- [ ] Ranking / personalization scoring
+- [x] **Ranking / personalization** — blending each candidate collection's
+      LLM-as-judge quality score with a personalization score against a
+      shopper context (`collection_engine/services/ranking_service.py`),
+      backed by a swappable personalization scorer
+      (`services/personalization_scorer.py`, a category-affinity rule
+      today, a learned ranking model tomorrow), so the highest-quality
+      candidate does not automatically win if it doesn't match the
+      shopper.
 - [ ] API layer (FastAPI) tying the pipeline together end-to-end
 
 ## Project layout
